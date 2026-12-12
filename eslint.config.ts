@@ -49,7 +49,7 @@ export default tseslint.config(
     {
         // Playwright best-practice rules for specs (no hard waits, no focused tests, awaited expects)
         ...playwright.configs['flat/recommended'],
-        files: ['tests/**/*.ts'],
+        files: ['tests/**/*.ts', 'examples/**/*.ts'],
         // auth.setup.ts names its test function `setup`
         settings: { playwright: { globalAliases: { test: ['setup'] } } },
         rules: {

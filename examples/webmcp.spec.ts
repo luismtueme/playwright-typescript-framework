@@ -3,7 +3,7 @@
  * launches its own browser and leaves the rest of the suite on the normal launch.
  */
 import { chromium, expect } from '@playwright/test';
-import { defined, test } from '../fixtures';
+import { defined, test } from '../tests/fixtures';
 
 const PAGE = `<!doctype html>
 <script>

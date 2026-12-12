@@ -148,6 +148,7 @@ DB_HOST=127.0.0.1 DB_USER=tester DB_PASSWORD=tester DB_NAME=testdb npm test
 │   ├── openapi.yaml          # API contract: source of truth for types and response checks
 │   └── openapi.d.ts          # Generated types (npm run generate:api)
 ├── demo-app/                 # Example app under test (delete when you adopt the framework)
+├── examples/                 # Playwright feature demos, outside the main suite (npm run test:examples)
 ├── pages/                    # Page objects (BasePage, FormPage, LoginPage, ItemsPage)
 ├── tests/
 │   ├── fixtures.ts           # Custom fixtures: roles, page objects, API clients, test data
@@ -340,9 +341,11 @@ const save = page.getByRole('button', { name: 'Save' });
 await save.within(page.getByRole('dialog')).click();
 ```
 
-`tests/ui/library-1-64.spec.ts` covers that, plus `page.getByRef()` (the `e2` ref from `ariaSnapshot({ mode: 'ai' })`), cookies on the API request context (`request.addCookies` / `cookies` / `clearCookies`), and `page.content({ includeShadow: true })`.
+`examples/library-1-64.spec.ts` covers that, plus `page.getByRef()` (the `e2` ref from `ariaSnapshot({ mode: 'ai' })`), cookies on the API request context (`request.addCookies` / `cookies` / `clearCookies`), and `page.content({ includeShadow: true })`.
 
-**Page tools (WebMCP).** Experimental. Chromium needs `--enable-features=WebMCP`. `tests/ui/webmcp.spec.ts` launches its own browser with that flag, lists the tool the page registers, and calls it. The rest of the suite does not turn the flag on. Firefox and WebKit skip the example.
+**Page tools (WebMCP).** Experimental. Chromium needs `--enable-features=WebMCP`. `examples/webmcp.spec.ts` launches its own browser with that flag, lists the tool the page registers, and calls it. The rest of the suite does not turn the flag on.
+
+Both files are feature demos, not tests of the app, so they sit outside the main suite. Run them with `npm run test:examples`; the nightly workflow runs them too.
 
 **Device screen.** 1.64 copies `screen` out of `devices['Desktop Chrome']` and the phone descriptors, which changes `window.screen` and media queries. `playwright.config.ts` sets `screen: undefined` after the spread so the visual baselines stay the ones captured without that emulation. Do not switch `toHaveScreenshot` to WebP; the committed baselines are PNG.
 

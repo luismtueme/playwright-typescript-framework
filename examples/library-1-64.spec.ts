@@ -2,7 +2,7 @@
  * Playwright 1.64 library APIs that this suite can run without changing the demo app:
  * locator.within(), aria refs, request-context cookies, and shadow DOM in page.content().
  */
-import { test, expect, defined } from '../fixtures';
+import { test, expect, defined } from '../tests/fixtures';
 
 const PAGE = `<!doctype html>
 <main>
@@ -26,6 +26,8 @@ const PAGE = `<!doctype html>
 </main>`;
 
 test.describe('Playwright 1.64 library', () => {
+    test.use({ role: 'anonymous' });
+
     test.beforeEach(async ({ page }) => {
         await page.setContent(PAGE);
     });
