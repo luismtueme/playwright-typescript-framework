@@ -9,6 +9,8 @@ All notable changes to this project. The format follows [Keep a Changelog](https
 - Device projects set `screen: undefined`. Playwright 1.64 forwards `screen` from device descriptors, which would change `window.screen` and the visual baselines.
 
 ### Changed
+- The Playwright feature demos (`library-1-64.spec.ts`, `webmcp.spec.ts`) moved from `tests/ui/` to `examples/`. They run with `npm run test:examples` and nightly, not on pull requests.
+- The browser contract check listens on the `context` fixture instead of an auto fixture on `page`, so API tests no longer open a browser. It now covers every page in the context, popups included.
 - Playwright Test 1.65.0. The Docker image tag matches (`mcr.microsoft.com/playwright:v1.65.0-noble`, which ships Node.js 26). CI and nightly stay on Node.js 22. Bun can run the test runner, but `--only-changed` does not follow imports there, and burn-in depends on that.
 - CI and nightly terminal output uses the `failures` reporter. Allure, the blob reports and the merged HTML and JSON reports still include every test, so the PR summary and the missing-shard check stay accurate.
 - Page objects assign locators in the constructor. Playwright 1.65 follows `useDefineForClassFields`, so a field initializer that reads `this.page` throws.

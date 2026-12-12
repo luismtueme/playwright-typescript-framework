@@ -74,8 +74,6 @@ export interface Fixtures {
         rule: (input: T) => Promise<void>,
         options?: { runs?: number },
     ) => Promise<void>;
-    /** Internal: checks the browser page's API responses against the contract */
-    pageContractCheck: void;
 }
 
 export const test = base.extend<Fixtures & Options, WorkerFixtures>({
@@ -140,53 +138,51 @@ export const test = base.extend<Fixtures & Options, WorkerFixtures>({
         });
     },
 
-    // Checks the browser page's own API calls too; a violation fails the test at the end
-    pageContractCheck: [
-        async ({ page, apiContract, contract, baseURL }, use, testInfo) => {
-            if (!apiContract || !contract) return use();
-            const problems: string[] = [];
-            const pending: Array<Promise<void>> = [];
-            const origin = new URL(config.apiBaseUrl || baseURL || 'http://localhost').origin;
-            const onResponse = (response: Response) => {
-                const url = new URL(response.url());
-                if (url.origin !== origin || !url.pathname.startsWith('/api/')) return;
-                pending.push(
-                    (async () => {
-                        // The body is gone if the page navigated away first; the status is still checked
-                        const text = await response.text().catch(() => undefined);
-                        let body: unknown = text || null;
-                        try {
-                            body = text ? JSON.parse(text) : null;
-                        } catch {
-                            // not JSON: validated as text
-                        }
-                        const method = response.request().method();
-                        problems.push(
-                            ...apiContract.check({
-                                method,
-                                path: url.pathname,
-                                status: response.status(),
-                                body,
-                                bodyUnavailable: text === undefined,
-                            }),
-                        );
-                    })(),
-                );
-            };
-            page.on('response', onResponse);
-            await use();
-            page.off('response', onResponse);
-            await Promise.all(pending);
-            if (problems.length > 0) {
-                await testInfo.attach('contract-violations.txt', {
-                    body: problems.join('\n'),
-                    contentType: 'text/plain',
-                });
-                throw new ContractViolation(problems);
-            }
-        },
-        { auto: true },
-    ],
+    // Checks the browser's own API calls too; a violation fails the test at the end. It wraps
+    // `context` rather than using an auto fixture on `page`, so API-only tests open no browser.
+    context: async ({ context, apiContract, contract, baseURL }, use, testInfo) => {
+        if (!apiContract || !contract) return use(context);
+        const problems: string[] = [];
+        const pending: Array<Promise<void>> = [];
+        const origin = new URL(config.apiBaseUrl || baseURL || 'http://localhost').origin;
+        const onResponse = (response: Response) => {
+            const url = new URL(response.url());
+            if (url.origin !== origin || !url.pathname.startsWith('/api/')) return;
+            pending.push(
+                (async () => {
+                    // The body is gone if the page navigated away first; the status is still checked
+                    const text = await response.text().catch(() => undefined);
+                    let body: unknown = text || null;
+                    try {
+                        body = text ? JSON.parse(text) : null;
+                    } catch {
+                        // not JSON: validated as text
+                    }
+                    const method = response.request().method();
+                    problems.push(
+                        ...apiContract.check({
+                            method,
+                            path: url.pathname,
+                            status: response.status(),
+                            body,
+                            bodyUnavailable: text === undefined,
+                        }),
+                    );
+                })(),
+            );
+        };
+        context.on('response', onResponse);
+        await use(context);
+        context.off('response', onResponse);
+        await Promise.all(pending);
+        if (problems.length > 0) {
+            await testInfo.attach('contract-violations.txt', {
+                body: problems.join('\n'),
+                contentType: 'text/plain',
+            });
+            throw new ContractViolation(problems);
+        }
+    },
 
     api: async ({ playwright, baseURL, apiContract, contract }, use) => {
         const context = await playwright.request.newContext({

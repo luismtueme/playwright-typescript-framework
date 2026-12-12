@@ -64,6 +64,11 @@ jobs:
       - name: Run Playwright Tests
         run: npx playwright test
 
+      # Playwright feature demos, outside the main suite. Run here so upgrades don't break them unnoticed
+      - name: Run Examples
+        if: ${{ !cancelled() && matrix.browser == 'chromium' }}
+        run: npm run test:examples -- --output=test-results/examples --reporter=list
+
       - name: Check for Leftover Test Data
         if: ${{ !cancelled() }}
         run: npm run check:leftovers
