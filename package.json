@@ -49,7 +49,7 @@
     "eslint-plugin-playwright": "^2.12.2",
     "fast-check": "^4.11.0",
     "jiti": "^2.7.0",
-    "mysql2": "^3.24.6",
+    "mysql2": "^3.25.0",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
